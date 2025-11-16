@@ -1,0 +1,138 @@
+from turtle import *
+from random import randint
+hideturtle() # Rend la tortue invisible
+
+# Fonction pour dessiner un rectangle coloré
+def rectangle_colore(x, y, longueur, largeur, couleur_remplissage, couleur_contour):
+    """
+    Dessine un rectangle avec les paramètres donnés.
+    """
+    penup()
+    goto(x, y)
+    pendown()
+    color(couleur_contour, couleur_remplissage)
+    begin_fill()
+    for _ in range(2):
+        forward(longueur)
+        left(90)
+        forward(largeur)
+        left(90)
+    end_fill()
+
+# Fonction pour dessiner un carré coloré
+def carre_colore(x, y, cote, couleur_remplissage, couleur_contour):
+    """
+    Dessine un carré en réutilisant la fonction rectangle_colore.
+    """
+    rectangle_colore(x, y, cote, cote, couleur_remplissage, couleur_contour)
+
+# Fonction pour dessiner une fenêtre
+def fenetre(x_fenetre, y_fenetre):
+    """
+    Dessine une fenêtre grise avec un contour noir aux coordonnées spécifiées.
+    """
+    carre_colore(x_fenetre, y_fenetre, 20, "gray", "black")
+    
+# Fonction pour dessiner une lune de forme aléatoire
+def lune(x_l,y_l):
+    """
+    Dessine un cercle doré aux coordonnées spécifiées.
+    """
+    penup()
+    goto(x_l, y_l)
+    pendown()
+    fillcolor("white")
+    lu = random.choice(("plein", "croissant"))
+    if lu == "plein": # Lune pleine
+        begin_fill()
+        circle(40)
+        end_fill()
+    elif lu == "croissant": # Lune en croissant
+        begin_fill()
+        circle(40)
+        end_fill()
+        up()
+        goto(x_l + 20, y_l)
+        down()
+        fillcolor("black")
+        begin_fill()
+        circle(40) 
+        end_fill()
+        
+# Fonction pour dessiner un soleil        
+def soleil(x_s, y_s, color_remplissage, color_contour):
+    """
+    Dessine un cercle jaune aux coordonnées spécifiées.
+    """
+    penup()
+    goto(x_s, y_s)
+    color(color_contour, color_remplissage)
+    pendown()
+    begin_fill()
+    circle(39)
+    end_fill()
+    
+# Fonction pour dessiner un bâtiment avec fenêtres et porte
+def batiment(x, y, longueur, largeur, couleur_remplissage, couleur_contour):
+    """
+    Dessine un bâtiment aux coordonnées spécifiées avec les couleurs données.
+    Ajoute ensuite une porte et le maximum de fenêtres de 20 de côté, espacées de 10.
+    """
+    # Dessiner le bâtiment
+    rectangle_colore(x, y, longueur, largeur, couleur_remplissage, couleur_contour)
+    
+    # Ajouter la porte (30x60) centrée horizontalement
+    largeur_porte = 30
+    hauteur_porte = 60
+    x_porte = x + (longueur - largeur_porte) // 2
+    y_porte = y  
+    rectangle_colore(x_porte, y_porte, largeur_porte, hauteur_porte, "brown", "black")
+    
+    # Calculer le nombre de fenêtres au-dessus de la porte
+    espace_fenetres_vert = largeur - hauteur_porte - 10  # Espace disponible au-dessus de la porte
+    nb_fenetres_vert = espace_fenetres_vert // 30  # Chaque fenêtre occupe 30 (20 de côté + 10 d'espacement)
+    
+    nb_fenetres_horiz = (longueur - 20) // 30  # Nombre de fenêtres par ligne, 10 d'espacement de chaque côté
+
+    # Dessiner les fenêtres
+    for i in range(nb_fenetres_vert):  # Pour chaque rangée de fenêtres
+        y_fenetre = y + (hauteur_porte + 10) + (i * 30)
+        for j in range(nb_fenetres_horiz):  # Pour chaque fenêtre dans une rangée
+            x_fenetre = x + 20 + j * 30
+            fenetre(x_fenetre, y_fenetre)            
+            
+# Fonction pour dessiner le paysage
+def paysage():
+    """
+    Dessine le fond de la scène et le maximum de bâtiments avec des couleurs aléatoires.
+    """
+    # Dessiner le fond du paysage aléatoire
+    bgcolor = randint(1,2)
+    if bgcolor == 1 :
+        rectangle_colore(-500, -200, 1000, 400, "cyan", "cyan") # Fond ciel de jour
+        x_s = random.randint(-280, 280) # Dessiner un soleil à un emplacement aléatoire
+        soleil(x_s, 100, "yellow", "gold")
+    else :
+        rectangle_colore(-500, -200, 1000, 400, "black", "black")# Fond ciel de nuit + lune
+        x_l = random.randint(-280, 280) # Dessiner une lune à un emplacement aléatoire
+        lune(x_l, 100)
+
+    
+    # Dessiner une route
+    rectangle_colore(-500, -300, 1000, 100, "grey", "grey")
+    
+    # Dessiner les batiments de différentes couleurs aléatoires 
+    couleurs_batiments = ["red", "blue", "green", "yellow", "purple", "orange", "white", "pink", "tan", "salmon", "sienna"]
+    x_initial = -300
+    y_initial = -200
+    for _ in range(7):  # Maximum de 7 bâtiments dans la scène
+        longueur = random.randint(80,90)
+        largeur = random.randint(150, 350)
+        couleur_batiment = random.choice(couleurs_batiments)
+        batiment(x_initial, y_initial, longueur, largeur, couleur_batiment, "black")
+        x_initial += longueur + 1  # Espacement entre les bâtiments
+        
+# Exécuter le dessin
+speed(20)  # Vitesse pour accélérer le tracé du dessin
+paysage()
+done()
